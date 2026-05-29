@@ -1,0 +1,1221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ust global · vision checkout — case study / design is god</title>
+<meta name="description" content="Visual UI and motion design for UST Global's Vision Checkout — a computer-vision kiosk for frictionless in-store retail, and its iOS + Android companion. Case study by Ali Said." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper:        #EFEDE6;
+    --paper-2:      #E8E5DC;
+    --paper-3:      #DFDCD1;
+    --ink:          #0E0E0C;
+    --ink-2:        #2B2B28;
+    --ink-3:        #6E6E68;
+    --ink-4:        #A2A199;
+    --line:         rgba(14,14,12,0.10);
+    --line-2:       rgba(14,14,12,0.20);
+    --hair:         rgba(14,14,12,0.08);
+    --container:    1320px;
+    --gutter:       40px;
+    --ease:         cubic-bezier(.2,.7,.2,1);
+    --ease-out:     cubic-bezier(.16,1,.3,1);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+    font-size: 16px; line-height: 1.5; letter-spacing: -0.005em;
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+    font-feature-settings: "ss01", "cv11";
+  }
+  ::selection { background: var(--ink); color: var(--paper); }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+  img { max-width: 100%; display: block; }
+  .mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-feature-settings: "ss01";
+  }
+  .container { max-width: var(--container); margin: 0 auto; padding: 0 var(--gutter); }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
+
+  /* ─── poster primitives ──────────────────────── */
+  .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px; letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--ink-2); font-weight: 500;
+  }
+  .label.dim  { color: var(--ink-3); }
+  .label.tiny { font-size: 9.5px; letter-spacing: 0.28em; }
+
+  .morse { display: inline-flex; align-items: center; gap: 4px; height: 6px; }
+  .morse i { display: inline-block; height: 1.5px; background: currentColor; }
+  .morse i.d { width: 1.5px; }
+  .morse i.l { width: 9px; }
+  .morse i.m { width: 14px; }
+  .morse i.g { width: 4px; opacity: 0; }
+  .morse.thick i { height: 2px; }
+
+  .monogram {
+    width: 64px; height: 64px;
+    border: 1.25px solid var(--ink);
+    display: inline-grid; place-content: center; text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px; letter-spacing: 0.18em; line-height: 1.35;
+    color: var(--ink); font-weight: 500;
+  }
+  .monogram .row { display: block; }
+  .monogram .bot { margin-top: 2px; color: var(--ink-2); font-size: 9.5px; letter-spacing: 0.18em; }
+
+  .stk {
+    display: inline-grid; grid-template-columns: auto; gap: 6px;
+    font-family: 'Inter Tight', sans-serif;
+    font-weight: 300; font-size: 30px; letter-spacing: -0.02em; line-height: 1;
+    color: var(--ink);
+  }
+  .stk span {
+    display: block; padding: 4px 8px;
+    border-top: 1.25px solid var(--ink); border-bottom: 1.25px solid var(--ink);
+    position: relative;
+  }
+  .stk span::before {
+    content: ""; position: absolute; left: -2px; right: -2px; top: 50%;
+    height: 1.25px; background: var(--ink);
+  }
+
+  .tick { display: inline-block; width: 8px; height: 8px; background: var(--ink); }
+  .tick.sm { width: 4px; height: 4px; }
+  .tick.line { width: 14px; height: 1.25px; }
+
+  .edge-url {
+    position: absolute; top: 96px; left: 18px;
+    transform: rotate(-90deg); transform-origin: 0 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px; letter-spacing: 0.18em; color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  /* photo placeholders */
+  .photo {
+    position: relative;
+    background: linear-gradient(150deg, #1c1c1a 0%, #0b0b09 100%);
+    overflow: hidden;
+    filter: grayscale(1) contrast(1.05);
+  }
+  .photo::before {
+    content: ""; position: absolute; inset: 0;
+    background:
+      radial-gradient(60% 60% at 30% 30%, rgba(255,255,255,0.10), transparent 70%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 3px);
+  }
+  .photo::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(160deg, transparent 40%, rgba(0,0,0,0.45) 100%);
+  }
+  .photo .ph-tag {
+    position: absolute; left: 14px; top: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px; color: rgba(255,255,255,0.55); letter-spacing: 0.22em; text-transform: uppercase;
+    z-index: 1;
+  }
+  .photo .ph-mark {
+    position: absolute; right: 14px; bottom: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px; color: rgba(255,255,255,0.45); letter-spacing: 0.22em; text-transform: uppercase;
+    z-index: 1;
+  }
+  .photo .ph-fig {
+    position: absolute; inset: 18%;
+    background: radial-gradient(40% 50% at 50% 40%, rgba(255,255,255,0.10), transparent 80%);
+    border-radius: 50%;
+    filter: blur(2px);
+  }
+  .photo .ph-cap {
+    position: absolute; left: 14px; bottom: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px; color: rgba(255,255,255,0.55); letter-spacing: 0.22em; text-transform: uppercase;
+    z-index: 1;
+  }
+
+  /* play-button overlay */
+  .play-overlay {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 2;
+  }
+  .play-overlay .ring {
+    width: 96px; height: 96px; border-radius: 50%;
+    border: 1.25px solid rgba(255,255,255,0.55);
+    display: grid; place-content: center;
+    transition: transform .4s var(--ease), border-color .4s var(--ease);
+  }
+  .play-overlay .ring::before {
+    content: ""; display: block;
+    width: 0; height: 0;
+    border-left: 14px solid rgba(255,255,255,0.85);
+    border-top: 9px solid transparent; border-bottom: 9px solid transparent;
+    margin-left: 4px;
+  }
+  .photo:hover .play-overlay .ring { transform: scale(1.06); border-color: rgba(255,255,255,0.9); }
+
+  /* ─── nav (shared) ───────────────────────────── */
+  .nav-wrap {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+    padding: 14px var(--gutter);
+    transition: background .5s var(--ease), backdrop-filter .5s var(--ease), border-color .5s var(--ease);
+    border-bottom: 1px solid transparent;
+  }
+  .nav-wrap.scrolled {
+    background: rgba(239,237,230,0.78);
+    backdrop-filter: saturate(1.4) blur(20px);
+    -webkit-backdrop-filter: saturate(1.4) blur(20px);
+    border-bottom-color: var(--line);
+  }
+  .nav { max-width: var(--container); margin: 0 auto; display: flex; align-items: center; gap: 18px; height: 44px; }
+  .nav-logo { display: inline-flex; align-items: center; gap: 14px; color: var(--ink); }
+  .nav-logo .monogram { width: 32px; height: 32px; font-size: 8px; line-height: 1.25; }
+  .nav-logo .monogram .bot { font-size: 6.5px; }
+  .nav-logo .word {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--ink); font-weight: 500;
+  }
+  .nav-logo .word .sl { color: var(--ink-3); }
+  .nav-links { display: flex; gap: 0; margin-left: 22px; }
+  .nav-links a {
+    padding: 8px 14px; color: var(--ink-2);
+    font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    transition: color .25s var(--ease); position: relative;
+  }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-spacer { flex: 1; }
+  .nav-cta { display: flex; gap: 8px; align-items: center; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    height: 38px; padding: 0 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 500;
+    transition: transform .35s var(--ease), background .35s var(--ease),
+                color .35s var(--ease), border-color .35s var(--ease);
+    border: 1.25px solid transparent; white-space: nowrap;
+  }
+  .btn-primary { background: var(--ink); color: var(--paper); }
+  .btn-primary:hover { background: #1d1d1a; transform: translateY(-1px); }
+  .btn-outline { border-color: var(--ink); color: var(--ink); }
+  .btn-outline:hover { background: var(--ink); color: var(--paper); transform: translateY(-1px); }
+  .btn-ghost { color: var(--ink-2); padding: 0 12px; }
+  .btn-ghost:hover { color: var(--ink); }
+  .btn .arrow { display: inline-block; transition: transform .35s var(--ease); }
+  .btn:hover .arrow { transform: translateX(3px); }
+  .btn-lg { height: 46px; padding: 0 22px; font-size: 11px; }
+
+  /* ─── reveal ─────────────────────────────────── */
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity 1s var(--ease-out), transform 1s var(--ease-out); }
+  .reveal.in { opacity: 1; transform: none; }
+  .reveal.d1 { transition-delay: 0.06s; }
+  .reveal.d2 { transition-delay: 0.12s; }
+  .reveal.d3 { transition-delay: 0.18s; }
+  .reveal.d4 { transition-delay: 0.24s; }
+  .reveal.d5 { transition-delay: 0.30s; }
+
+  main { padding-top: 72px; }
+
+  /* ─── case-study header ───────────────────────── */
+  .cs-header {
+    position: relative;
+    padding: 56px 0 96px;
+  }
+  .cs-header .container { position: relative; }
+
+  .cs-index {
+    display: grid; grid-template-columns: 1fr auto 1fr; gap: 24px; align-items: start;
+    padding: 16px 0 0;
+  }
+  .cs-index .left { display: flex; align-items: center; gap: 14px; }
+  .cs-index .center { display: flex; justify-content: center; }
+  .cs-index .right {
+    display: flex; justify-content: flex-end; align-items: flex-start; gap: 18px;
+  }
+  .cs-index .back {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+    color: var(--ink-2); letter-spacing: 0.2em; text-transform: uppercase;
+    transition: color .25s var(--ease), gap .25s var(--ease);
+  }
+  .cs-index .back:hover { color: var(--ink); gap: 14px; }
+  .cs-index .back .arrow { display: inline-block; }
+
+  .cs-title {
+    margin-top: 88px;
+    display: grid; grid-template-columns: 1fr; gap: 32px;
+  }
+  .cs-eyebrow {
+    display: flex; align-items: center; gap: 18px;
+    font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+    color: var(--ink-3); letter-spacing: 0.22em; text-transform: uppercase;
+  }
+  .cs-eyebrow .sep { color: var(--ink-4); }
+  .cs-eyebrow .ti  { color: var(--ink); font-weight: 500; }
+
+  h1.cs-h {
+    font-size: clamp(48px, 8.4vw, 148px);
+    font-weight: 300; line-height: 0.96;
+    letter-spacing: -0.05em; margin: 0;
+    text-transform: lowercase; text-wrap: balance;
+  }
+  h1.cs-h b { font-weight: 500; }
+  h1.cs-h .slash { color: var(--ink-3); padding: 0 0.06em; font-weight: 300; }
+
+  .cs-tag {
+    margin-top: 4px;
+    font-size: 21px; line-height: 1.45; max-width: 52ch;
+    color: var(--ink-2); letter-spacing: -0.005em;
+  }
+  .cs-tag em { font-style: normal; color: var(--ink); font-weight: 500; }
+
+  /* cover photo */
+  .cs-cover {
+    margin-top: 64px;
+    aspect-ratio: 21/9;
+    width: 100%;
+  }
+  .cs-cover .ph-fig {
+    position: absolute; inset: 12% 30%;
+    background:
+      radial-gradient(60% 50% at 50% 50%, rgba(255,255,255,0.14), transparent 80%);
+    border-radius: 50%; filter: blur(4px);
+  }
+
+  /* ─── meta grid (role / scope / year / client / team) ── */
+  .meta-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    gap: 0;
+    border-top: 1px solid var(--line-2);
+    border-bottom: 1px solid var(--line-2);
+    margin-top: 64px;
+  }
+  .meta-cell {
+    padding: 36px 24px 32px;
+    border-left: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: 14px;
+    min-height: 140px;
+  }
+  .meta-cell:first-child { border-left: 0; }
+  .meta-cell .k {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    color: var(--ink-3); letter-spacing: 0.22em; text-transform: uppercase;
+  }
+  .meta-cell .v {
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 18px; line-height: 1.3; letter-spacing: -0.015em;
+    color: var(--ink); font-weight: 400;
+    text-transform: lowercase;
+  }
+  .meta-cell .v b { font-weight: 500; }
+  .meta-cell .v .sl { color: var(--ink-3); padding: 0 4px; font-weight: 300; }
+
+  /* ─── section primitives (case study) ─────────── */
+  section.cs-section {
+    position: relative; padding: 140px 0;
+  }
+  .section-head {
+    display: grid; grid-template-columns: 220px 1fr;
+    gap: 56px; padding-bottom: 64px;
+    border-bottom: 1px solid var(--line);
+    align-items: start;
+  }
+  .section-head .left {
+    display: flex; flex-direction: column; gap: 14px;
+    padding-top: 6px;
+  }
+  .section-head .num {
+    font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+    color: var(--ink-2); letter-spacing: 0.22em; text-transform: uppercase;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-head .num b { color: var(--ink); font-weight: 500; }
+  .section-head .kw {
+    font-family: 'JetBrains Mono', monospace; font-size: 9.5px;
+    color: var(--ink-3); letter-spacing: 0.2em; text-transform: uppercase;
+    line-height: 1.7;
+  }
+  .section-head .right h2 {
+    font-size: clamp(36px, 4.6vw, 64px);
+    font-weight: 300; letter-spacing: -0.035em; line-height: 1.0;
+    margin: 0 0 24px; text-transform: lowercase; text-wrap: balance;
+    max-width: 22ch;
+  }
+  .section-head .right h2 b { font-weight: 500; }
+  .section-head .right h2 .slash { color: var(--ink-3); padding: 0 0.06em; font-weight: 300; }
+  .section-head .right p {
+    color: var(--ink-2); font-size: 17px; line-height: 1.6; max-width: 60ch; margin: 0;
+  }
+  .section-head .right p em { font-style: normal; color: var(--ink); font-weight: 500; }
+
+  /* ─── opening brief ───────────────────────────── */
+  .brief {
+    padding: 160px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    background: var(--paper);
+  }
+  .brief .container {
+    display: grid; grid-template-columns: 1fr 2fr; gap: 80px; align-items: start;
+  }
+  .brief .l {
+    font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+    color: var(--ink-3); letter-spacing: 0.22em; text-transform: uppercase;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .brief .l b { color: var(--ink); font-weight: 500; }
+  .brief .body {
+    font-size: clamp(22px, 2.6vw, 40px); line-height: 1.18;
+    letter-spacing: -0.025em; font-weight: 300; color: var(--ink);
+    max-width: 30ch;
+  }
+  .brief .body b { font-weight: 500; }
+  .brief .body .quiet { color: var(--ink-3); }
+  .brief .body .slash { color: var(--ink-3); padding: 0 0.06em; font-weight: 300; }
+  .brief .secondary {
+    margin-top: 36px;
+    font-size: 16px; line-height: 1.65; color: var(--ink-2); max-width: 56ch;
+  }
+  .brief .secondary em { font-style: normal; color: var(--ink); font-weight: 500; }
+
+  /* ─── film ────────────────────────────────────── */
+  .film-frame {
+    margin-top: 32px;
+    aspect-ratio: 16/9; width: 100%;
+  }
+  .film-meta {
+    margin-top: 18px;
+    display: grid; grid-template-columns: 1fr auto 1fr; gap: 24px; align-items: center;
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    color: var(--ink-3); letter-spacing: 0.2em; text-transform: uppercase;
+  }
+  .film-meta .center { justify-self: center; }
+  .film-meta .right  { justify-self: flex-end; }
+
+  /* ─── kiosk exhibit ───────────────────────────── */
+  .exhibit { margin-top: 64px; }
+  .exhibit-grid {
+    display: grid; grid-template-columns: 7fr 5fr;
+    gap: 28px;
+  }
+  .exhibit-grid .hero-img { aspect-ratio: 4/3; }
+  .exhibit-grid .side {
+    display: flex; flex-direction: column; gap: 28px;
+  }
+  .exhibit-grid .side .photo { aspect-ratio: 1/1; flex: 1; }
+
+  .exhibit-row {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 28px; margin-top: 28px;
+  }
+  .exhibit-row .photo { aspect-ratio: 4/5; }
+  .exhibit-row .photo.wide { aspect-ratio: 4/3; }
+
+  .exhibit-caption {
+    margin-top: 18px;
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: 24px; flex-wrap: wrap;
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    color: var(--ink-3); letter-spacing: 0.2em; text-transform: uppercase;
+  }
+  .exhibit-caption .ti { color: var(--ink); font-weight: 500; }
+
+  /* ─── mobile exhibit (3 phones) ─────────────── */
+  .mobile-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 28px; margin-top: 12px; align-items: stretch;
+  }
+  .mobile-grid .photo {
+    aspect-ratio: 9/19;
+  }
+  .mobile-grid .copy {
+    grid-column: span 1;
+    display: flex; flex-direction: column; gap: 14px;
+    padding: 24px 0;
+  }
+  .mobile-grid .copy h4 {
+    font-size: 20px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.2;
+    margin: 0; text-transform: lowercase;
+  }
+  .mobile-grid .copy h4 b { font-weight: 500; }
+  .mobile-grid .copy p {
+    margin: 0; color: var(--ink-2); font-size: 14.5px; line-height: 1.6; max-width: 32ch;
+  }
+  .mobile-grid .copy .meta {
+    margin-top: auto;
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    color: var(--ink-3); letter-spacing: 0.18em; text-transform: uppercase;
+    line-height: 1.7;
+  }
+
+  /* ─── motion principles ──────────────────────── */
+  .principles {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 0; margin-top: 12px;
+    border-top: 1px solid var(--line-2);
+    border-bottom: 1px solid var(--line-2);
+  }
+  .principle {
+    padding: 56px 32px 48px;
+    border-left: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: 28px;
+    transition: background .4s var(--ease);
+  }
+  .principle:first-child { border-left: 0; }
+  .principle:hover { background: var(--paper-2); }
+  .principle .idx {
+    display: flex; align-items: center; gap: 12px;
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    color: var(--ink-3); letter-spacing: 0.22em; text-transform: uppercase;
+  }
+  .principle h4 {
+    font-size: 32px; font-weight: 300; letter-spacing: -0.03em; line-height: 1.05;
+    margin: 0; text-transform: lowercase;
+    max-width: 16ch;
+  }
+  .principle h4 b { font-weight: 500; }
+  .principle h4 .slash { color: var(--ink-3); padding: 0 0.06em; font-weight: 300; }
+  .principle .photo {
+    aspect-ratio: 4/3; width: 100%;
+  }
+  .principle p {
+    margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.6; max-width: 36ch;
+  }
+
+  /* ─── motion clip strip ──────────────────────── */
+  .clip-strip {
+    margin-top: 28px;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+  .clip {
+    aspect-ratio: 1/1; position: relative;
+  }
+  .clip .photo { width: 100%; height: 100%; }
+  .clip .cap {
+    margin-top: 12px;
+    font-family: 'JetBrains Mono', monospace; font-size: 9.5px;
+    color: var(--ink-3); letter-spacing: 0.2em; text-transform: uppercase;
+    display: flex; justify-content: space-between;
+  }
+  .clip .cap b { color: var(--ink); font-weight: 500; }
+
+  /* ─── outcome / pull ─────────────────────────── */
+  .outcome {
+    padding: 160px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    background: var(--paper-2);
+  }
+  .outcome .container {
+    display: grid; grid-template-columns: 1fr 2fr; gap: 80px; align-items: start;
+  }
+  .outcome .l {
+    font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+    color: var(--ink-3); letter-spacing: 0.22em; text-transform: uppercase;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .outcome .l b { color: var(--ink); font-weight: 500; }
+  .outcome .body {
+    font-size: clamp(28px, 3.4vw, 56px); line-height: 1.1;
+    letter-spacing: -0.035em; font-weight: 300; color: var(--ink);
+    text-transform: lowercase; max-width: 22ch;
+  }
+  .outcome .body b { font-weight: 500; }
+  .outcome .body .slash { color: var(--ink-3); padding: 0 0.06em; font-weight: 300; }
+  .outcome .body em { font-style: normal; color: var(--ink-3); font-weight: 300; }
+
+  .outcome-list {
+    margin-top: 48px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+    grid-column: span 2;
+    padding-top: 40px; border-top: 1px solid var(--line);
+  }
+  .outcome-list .item {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .outcome-list .item .n {
+    font-family: 'Inter Tight', sans-serif; font-weight: 300;
+    font-size: 40px; letter-spacing: -0.03em; line-height: 1;
+    color: var(--ink);
+  }
+  .outcome-list .item .n b { font-weight: 500; }
+  .outcome-list .item .l2 {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    color: var(--ink-3); letter-spacing: 0.2em; text-transform: uppercase;
+    line-height: 1.6;
+  }
+
+  /* ─── credits ────────────────────────────────── */
+  .credits { padding: 120px 0; }
+  .credits .container {
+    display: grid; grid-template-columns: 220px 1fr; gap: 56px; align-items: start;
+  }
+  .credits .lbl {
+    font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+    color: var(--ink-3); letter-spacing: 0.22em; text-transform: uppercase;
+    padding-top: 6px;
+  }
+  .credits .grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px 32px;
+  }
+  .credits .grid .row {
+    padding: 14px 0; border-top: 1px solid var(--line);
+    display: grid; grid-template-columns: 140px 1fr; gap: 16px; align-items: baseline;
+  }
+  .credits .grid .row:last-child { border-bottom: 1px solid var(--line); }
+  .credits .grid .row .k {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    color: var(--ink-3); letter-spacing: 0.2em; text-transform: uppercase;
+  }
+  .credits .grid .row .v {
+    font-size: 14px; color: var(--ink); letter-spacing: -0.005em;
+  }
+  .credits .rights {
+    margin-top: 32px;
+    font-family: 'JetBrains Mono', monospace; font-size: 9.5px;
+    color: var(--ink-4); letter-spacing: 0.18em; text-transform: uppercase;
+  }
+
+  /* ─── next case study ─────────────────────────── */
+  .next {
+    padding: 160px 0;
+    border-top: 1px solid var(--line);
+    background: var(--paper);
+  }
+  .next .lbl {
+    font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+    color: var(--ink-3); letter-spacing: 0.22em; text-transform: uppercase;
+    display: flex; align-items: center; gap: 14px; margin-bottom: 48px;
+  }
+  .next-card {
+    display: grid; grid-template-columns: 7fr 5fr; gap: 56px; align-items: center;
+  }
+  .next-card .text h3 {
+    font-size: clamp(40px, 6vw, 96px);
+    font-weight: 300; line-height: 0.98;
+    letter-spacing: -0.045em; margin: 0 0 28px;
+    text-transform: lowercase; text-wrap: balance;
+  }
+  .next-card .text h3 b { font-weight: 500; }
+  .next-card .text h3 .slash { color: var(--ink-3); padding: 0 0.06em; font-weight: 300; }
+  .next-card .text .summary {
+    font-size: 17px; line-height: 1.55; color: var(--ink-2); max-width: 44ch; margin: 0 0 36px;
+  }
+  .next-card .text .summary em { font-style: normal; color: var(--ink); font-weight: 500; }
+  .next-card .photo { aspect-ratio: 4/3; }
+
+  /* ─── footer ─────────────────────────────────── */
+  footer {
+    background: var(--paper); color: var(--ink-3);
+    padding: 56px 0 56px;
+    border-top: 1px solid var(--line);
+  }
+  footer .row {
+    display: grid; grid-template-columns: auto 1fr auto; gap: 32px;
+    align-items: center;
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    letter-spacing: 0.2em; text-transform: uppercase;
+  }
+  footer .row .left { display: flex; align-items: center; gap: 16px; }
+  footer .row .center { display: flex; justify-content: center; gap: 28px; }
+  footer .row .center a { transition: color .3s var(--ease); }
+  footer .row .center a:hover { color: var(--ink); }
+  footer .row .right { display: flex; align-items: center; gap: 14px; justify-content: flex-end; }
+
+  /* ─── responsive ─────────────────────────────── */
+  @media (max-width: 980px) {
+    :root { --gutter: 24px; }
+    main { padding-top: 64px; }
+    .nav-links { display: none; }
+    .cs-header { padding: 32px 0 64px; }
+    .cs-title { margin-top: 56px; }
+    .cs-cover { aspect-ratio: 4/3; margin-top: 40px; }
+    .meta-grid { grid-template-columns: 1fr 1fr; }
+    .meta-cell { border-left: 1px solid var(--line); }
+    .meta-cell:nth-child(2n+1) { border-left: 0; }
+    .meta-cell:nth-child(n+3) { border-top: 1px solid var(--line); }
+    .brief .container,
+    .outcome .container,
+    .credits .container { grid-template-columns: 1fr; gap: 32px; }
+    .outcome-list { grid-template-columns: 1fr 1fr; grid-column: auto; }
+    .section-head { grid-template-columns: 1fr; gap: 24px; padding-bottom: 48px; }
+    .exhibit-grid { grid-template-columns: 1fr; }
+    .exhibit-row { grid-template-columns: 1fr 1fr; }
+    .principles { grid-template-columns: 1fr; }
+    .principle { border-left: 0; border-top: 1px solid var(--line); }
+    .principle:first-child { border-top: 0; }
+    .mobile-grid { grid-template-columns: 1fr 1fr; }
+    .mobile-grid .copy { grid-column: span 2; }
+    .clip-strip { grid-template-columns: 1fr 1fr; }
+    .next-card { grid-template-columns: 1fr; gap: 32px; }
+    .credits .grid { grid-template-columns: 1fr; }
+    .edge-url { display: none; }
+    footer .row { grid-template-columns: 1fr; gap: 18px; }
+    footer .row .center, footer .row .right { justify-content: flex-start; }
+    section.cs-section { padding: 96px 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ─── nav ─────────────────────────────────── -->
+  <div class="nav-wrap" id="navWrap">
+    <nav class="nav" aria-label="Primary">
+      <a href="Design is God - Homepage v2.html" class="nav-logo" aria-label="design is god — home">
+        <span class="monogram" aria-hidden="true">
+          <span class="row">D I Ø</span>
+          <span class="row bot">— · — — ·</span>
+        </span>
+        <span class="word">design <span class="sl">/</span> is <span class="sl">/</span> god</span>
+      </a>
+      <div class="nav-links" aria-label="Sections">
+        <a href="Design is God - Homepage v2.html#work">Work</a>
+        <a href="Design is God - Homepage v2.html#packages">Packages</a>
+        <a href="Design is God - Homepage v2.html#studio">Studio</a>
+        <a href="Design is God - Homepage v2.html#contact">Contact</a>
+      </div>
+      <div class="nav-spacer"></div>
+      <div class="nav-cta">
+        <a href="Design is God - Homepage v2.html#contact" class="btn btn-primary">Start a project <span class="arrow">→</span></a>
+      </div>
+    </nav>
+  </div>
+
+  <main id="top">
+
+    <!-- ─── case study header ───────────────────── -->
+    <section class="cs-header">
+      <span class="edge-url">case-study / ust-global &nbsp; — · &nbsp; — — ·</span>
+
+      <div class="container">
+
+        <div class="cs-index">
+          <div class="left reveal">
+            <a href="Design is God - Homepage v2.html#work" class="back">
+              <span class="arrow">←</span> Back to work index
+            </a>
+          </div>
+          <div class="center reveal d1">
+            <span class="monogram" aria-hidden="true">
+              <span class="row">U S T</span>
+              <span class="row">/ 05</span>
+              <span class="row bot">— · — — ·</span>
+            </span>
+          </div>
+          <div class="right reveal d2">
+            <span class="label dim">/ case study</span>
+            <span class="label">05 / 05 · featured</span>
+          </div>
+        </div>
+
+        <div class="cs-title">
+          <div class="cs-eyebrow reveal d1">
+            <span>case study</span>
+            <span class="sep">—</span>
+            <span class="ti">ust global</span>
+            <span class="sep">/</span>
+            <span>visual ui &amp; motion</span>
+            <span class="sep">/</span>
+            <span>2018</span>
+          </div>
+          <h1 class="cs-h reveal d2">
+            ust global <span class="slash">/</span><br/>
+            <b>vision checkout.</b>
+          </h1>
+          <p class="cs-tag reveal d3">
+            A computer-vision kiosk that <em>sees what's on the counter</em>, totals it, and lets you pay —
+            with a companion app for iOS and Android. My job was the visual language and the motion
+            that made <em>frictionless</em> actually feel frictionless.
+          </p>
+        </div>
+
+        <!-- cover -->
+        <div class="cs-cover photo reveal d4" aria-hidden="true">
+          <span class="ph-tag">/ cover · 01</span>
+          <span class="ph-fig"></span>
+          <span class="ph-cap">ust vision checkout · kiosk surface</span>
+          <span class="ph-mark">— · — — ·</span>
+        </div>
+
+        <!-- meta grid -->
+        <div class="meta-grid reveal d5">
+          <div class="meta-cell">
+            <span class="k">/ role</span>
+            <span class="v"><b>visual ui</b> <span class="sl">/</span> motion design</span>
+          </div>
+          <div class="meta-cell">
+            <span class="k">/ client</span>
+            <span class="v"><b>ust global</b></span>
+          </div>
+          <div class="meta-cell">
+            <span class="k">/ year</span>
+            <span class="v"><b>2018</b> <span class="sl">/</span> shipped</span>
+          </div>
+          <div class="meta-cell">
+            <span class="k">/ scope</span>
+            <span class="v">kiosk <span class="sl">·</span> ios <span class="sl">·</span> android</span>
+          </div>
+          <div class="meta-cell">
+            <span class="k">/ press</span>
+            <span class="v"><b>featured</b> <span class="sl">/</span> in trade news</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ─── opening brief ───────────────────────── -->
+    <section class="brief" aria-label="Brief">
+      <div class="container">
+        <div class="l reveal">
+          <span><b>/ 01</b> the brief</span>
+          <span>— · — — ·</span>
+        </div>
+        <div class="reveal d1">
+          <p class="body">
+            <b>What does a checkout look like</b>
+            <span class="quiet">when there's no line, no register, no cashier?</span>
+          </p>
+          <p class="secondary">
+            UST Global was building it: a computer-vision kiosk that watches the counter, identifies
+            what's there in real time, totals the bill, and lets the customer pay — no scanning, no
+            tapping, no waiting. They had the hardware and the model. They needed a <em>visual
+            language</em> the cameras could earn — and <em>motion</em> that made the seams disappear.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── film ────────────────────────────────── -->
+    <section class="cs-section" aria-label="Film">
+      <div class="container">
+        <div class="section-head">
+          <div class="left reveal">
+            <span class="num"><span class="tick sm"></span> <b>/ 02</b> the film</span>
+            <span class="kw">video · 02:14 · process &amp; output</span>
+          </div>
+          <div class="right reveal d1">
+            <h2>two minutes <span class="slash">/</span> end <b>to end.</b></h2>
+            <p>
+              A short film walking the system from approach to payment — the surface, the moments
+              of motion, and the choices that hold it together. <em>Watch first;</em> the rest of
+              the page is the unpacking.
+            </p>
+          </div>
+        </div>
+
+        <div class="film-frame photo reveal d2" aria-label="Process film placeholder">
+          <span class="ph-tag">/ film · 02:14</span>
+          <span class="ph-fig"></span>
+          <span class="ph-cap">embed · youtube/WewZW1QPc-Q</span>
+          <span class="ph-mark">— · — — ·</span>
+          <div class="play-overlay" aria-hidden="true">
+            <span class="ring"></span>
+          </div>
+        </div>
+        <div class="film-meta reveal d3">
+          <span>/ ust global · 2018</span>
+          <span class="center">— · — — ·</span>
+          <span class="right">runtime 02:14 · english</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── kiosk surface ───────────────────────── -->
+    <section class="cs-section" aria-label="Kiosk surface" style="padding-top: 40px;">
+      <div class="container">
+        <div class="section-head">
+          <div class="left reveal">
+            <span class="num"><span class="tick sm"></span> <b>/ 03</b> the surface</span>
+            <span class="kw">kiosk · type · color · grid</span>
+          </div>
+          <div class="right reveal d1">
+            <h2>a surface <span class="slash">/</span> the <b>camera can earn.</b></h2>
+            <p>
+              The kiosk had one job UI couldn't ruin: keep the customer's eye on <em>what they're
+              buying.</em> So the surface receded — generous negative space, restrained type, a
+              palette that read at distance and didn't fight the produce. Every element was sized for
+              two people at arm's length and one walking by.
+            </p>
+          </div>
+        </div>
+
+        <div class="exhibit">
+          <div class="exhibit-grid">
+            <div class="photo hero-img reveal d1">
+              <span class="ph-tag">/ surface · 01</span>
+              <span class="ph-fig"></span>
+              <span class="ph-cap">kiosk · idle state · greeting</span>
+              <span class="ph-mark">— · — — ·</span>
+            </div>
+            <div class="side">
+              <div class="photo reveal d2">
+                <span class="ph-tag">/ surface · 02</span>
+                <span class="ph-fig"></span>
+                <span class="ph-cap">cart · object recognition</span>
+                <span class="ph-mark">·</span>
+              </div>
+              <div class="photo reveal d3">
+                <span class="ph-tag">/ surface · 03</span>
+                <span class="ph-fig"></span>
+                <span class="ph-cap">total · pay state</span>
+                <span class="ph-mark">— ·</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="exhibit-row">
+            <div class="photo reveal d1">
+              <span class="ph-tag">/ type · 04</span>
+              <span class="ph-fig"></span>
+              <span class="ph-cap">numeric system · at distance</span>
+              <span class="ph-mark">—</span>
+            </div>
+            <div class="photo wide reveal d2">
+              <span class="ph-tag">/ system · 05</span>
+              <span class="ph-fig"></span>
+              <span class="ph-cap">palette · components · grid</span>
+              <span class="ph-mark">— —</span>
+            </div>
+            <div class="photo reveal d3">
+              <span class="ph-tag">/ surface · 06</span>
+              <span class="ph-fig"></span>
+              <span class="ph-cap">receipt · confirmation</span>
+              <span class="ph-mark">·</span>
+            </div>
+          </div>
+
+          <div class="exhibit-caption">
+            <span><span class="ti">fig. 01 — 06</span> · kiosk surface · ui states</span>
+            <span>plate / 03 of 06</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── mobile companion ────────────────────── -->
+    <section class="cs-section" aria-label="Mobile companion" style="padding-top: 40px;">
+      <div class="container">
+        <div class="section-head">
+          <div class="left reveal">
+            <span class="num"><span class="tick sm"></span> <b>/ 04</b> the companion</span>
+            <span class="kw">ios · android · same system</span>
+          </div>
+          <div class="right reveal d1">
+            <h2>same system <span class="slash">/</span> in the <b>customer's hand.</b></h2>
+            <p>
+              The mobile app inherits the kiosk's language so customers don't have to switch
+              dialects between counter and pocket. Carry the cart out of the store, finish the
+              checkout on the train. The transitions are <em>the brand</em> — same easing curves,
+              same rhythm, same restraint.
+            </p>
+          </div>
+        </div>
+
+        <div class="mobile-grid">
+          <div class="photo reveal d1">
+            <span class="ph-tag">/ ios · 01</span>
+            <span class="ph-fig"></span>
+            <span class="ph-cap">home · scan</span>
+          </div>
+          <div class="photo reveal d2">
+            <span class="ph-tag">/ ios · 02</span>
+            <span class="ph-fig"></span>
+            <span class="ph-cap">cart · review</span>
+          </div>
+          <div class="photo reveal d3">
+            <span class="ph-tag">/ android · 03</span>
+            <span class="ph-fig"></span>
+            <span class="ph-cap">pay · confirm</span>
+          </div>
+          <div class="copy reveal d4">
+            <h4>one <b>visual system</b> <span style="color:var(--ink-3);padding:0 .06em;font-weight:300;">/</span> two platforms.</h4>
+            <p>
+              Native components on each platform — the same motion grammar, the same hierarchy, the
+              same restraint. The customer never sees the seams.
+            </p>
+            <div class="meta">
+              <div>— · — — ·</div>
+              <div>specs / ios 12+ &amp; android 8+</div>
+              <div>plate / 04 of 06</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── motion principles ───────────────────── -->
+    <section class="cs-section" aria-label="Motion principles" style="padding-top: 40px;">
+      <div class="container">
+        <div class="section-head">
+          <div class="left reveal">
+            <span class="num"><span class="tick sm"></span> <b>/ 05</b> the motion</span>
+            <span class="kw">three principles · one grammar</span>
+          </div>
+          <div class="right reveal d1">
+            <h2>motion <span class="slash">/</span> with <b>a job to do.</b></h2>
+            <p>
+              Three principles, no decoration. Every transition earns its frames or it gets cut.
+              The grammar carries from the kiosk's 32-inch display to a 6-inch phone without
+              translation — same easing, same rhythm, <em>same gravity.</em>
+            </p>
+          </div>
+        </div>
+
+        <div class="principles">
+          <div class="principle reveal d1">
+            <div class="idx"><span class="tick sm"></span> 01 / latency</div>
+            <h4>hide the <b>latency.</b></h4>
+            <div class="photo">
+              <span class="ph-tag">/ motion · 01</span>
+              <span class="ph-fig"></span>
+              <span class="ph-cap">loop · 1.6s</span>
+            </div>
+            <p>
+              The model takes time to think. The interface doesn't admit it. Every wait is
+              <em>occupied</em> — a sweep across the cart, a count rolling up — so the system
+              feels instantaneous even when it isn't.
+            </p>
+          </div>
+          <div class="principle reveal d2">
+            <div class="idx"><span class="tick sm"></span> 02 / discovery</div>
+            <h4>guide to what's <b>tappable.</b></h4>
+            <div class="photo">
+              <span class="ph-tag">/ motion · 02</span>
+              <span class="ph-fig"></span>
+              <span class="ph-cap">loop · 1.2s</span>
+            </div>
+            <p>
+              Hidden affordances are a tax in a public space. Subtle, repeating motion draws the
+              eye toward gestures the customer can use — a nudge, never a billboard.
+            </p>
+          </div>
+          <div class="principle reveal d3">
+            <div class="idx"><span class="tick sm"></span> 03 / feedback</div>
+            <h4>say <b>yes</b> <span class="slash">/</span> at the rate of a hand.</h4>
+            <div class="photo">
+              <span class="ph-tag">/ motion · 03</span>
+              <span class="ph-fig"></span>
+              <span class="ph-cap">loop · 0.8s</span>
+            </div>
+            <p>
+              Gestural feedback rides the hand: pull, drag, release. The receipt animates at the
+              speed the finger lifts — not on a fixed timer. <em>Earned</em> response.
+            </p>
+          </div>
+        </div>
+
+        <div class="clip-strip">
+          <div class="clip reveal d1">
+            <div class="photo">
+              <span class="ph-tag">/ clip · 01</span>
+              <span class="ph-fig"></span>
+              <span class="ph-cap">scan loop</span>
+            </div>
+            <div class="cap"><span><b>01</b> · scan</span><span>1.6s</span></div>
+          </div>
+          <div class="clip reveal d2">
+            <div class="photo">
+              <span class="ph-tag">/ clip · 02</span>
+              <span class="ph-fig"></span>
+              <span class="ph-cap">total rollup</span>
+            </div>
+            <div class="cap"><span><b>02</b> · total</span><span>0.9s</span></div>
+          </div>
+          <div class="clip reveal d3">
+            <div class="photo">
+              <span class="ph-tag">/ clip · 03</span>
+              <span class="ph-fig"></span>
+              <span class="ph-cap">pay confirm</span>
+            </div>
+            <div class="cap"><span><b>03</b> · confirm</span><span>0.6s</span></div>
+          </div>
+          <div class="clip reveal d4">
+            <div class="photo">
+              <span class="ph-tag">/ clip · 04</span>
+              <span class="ph-fig"></span>
+              <span class="ph-cap">receipt pull</span>
+            </div>
+            <div class="cap"><span><b>04</b> · receipt</span><span>0.4s</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── outcome ─────────────────────────────── -->
+    <section class="outcome" aria-label="Outcome">
+      <div class="container">
+        <div class="l reveal">
+          <span><b>/ 06</b> the outcome</span>
+          <span>— · — — ·</span>
+        </div>
+        <div class="reveal d1">
+          <p class="body">
+            shipped to retail. <span class="slash">/</span> <b>featured</b> in trade press. <em>licensed by</em> partners.
+          </p>
+        </div>
+
+        <div class="outcome-list reveal d2">
+          <div class="item">
+            <span class="n"><b>3</b></span>
+            <span class="l2">platforms shipped <br/>kiosk · ios · android</span>
+          </div>
+          <div class="item">
+            <span class="n"><b>02:14</b></span>
+            <span class="l2">process film <br/>direction &amp; motion</span>
+          </div>
+          <div class="item">
+            <span class="n"><b>1<span style="color:var(--ink-3);font-weight:300;">st</span></b></span>
+            <span class="l2">deployment <br/>in the category</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── credits ─────────────────────────────── -->
+    <section class="credits" aria-label="Credits">
+      <div class="container">
+        <div class="lbl reveal">
+          <span><b>/ 07</b> credits</span>
+        </div>
+        <div class="grid reveal d1">
+          <div class="row">
+            <span class="k">/ client</span>
+            <span class="v">UST Global</span>
+          </div>
+          <div class="row">
+            <span class="k">/ year</span>
+            <span class="v">2018</span>
+          </div>
+          <div class="row">
+            <span class="k">/ visual ui</span>
+            <span class="v">Ali Said</span>
+          </div>
+          <div class="row">
+            <span class="k">/ motion design</span>
+            <span class="v">Ali Said</span>
+          </div>
+          <div class="row">
+            <span class="k">/ direction</span>
+            <span class="v">Ali Said</span>
+          </div>
+          <div class="row">
+            <span class="k">/ engineering</span>
+            <span class="v">UST Global team</span>
+          </div>
+          <div class="row">
+            <span class="k">/ scope</span>
+            <span class="v">Kiosk &amp; mobile (iOS + Android)</span>
+          </div>
+          <div class="row">
+            <span class="k">/ press</span>
+            <span class="v">Trade industry feature, 2018</span>
+          </div>
+        </div>
+        <p class="rights reveal d2">
+          All rights reserved to UST Global · case study published with permission · 2018 — 26
+        </p>
+      </div>
+    </section>
+
+    <!-- ─── next case study ─────────────────────── -->
+    <section class="next" aria-label="Next case study">
+      <div class="container">
+        <div class="lbl reveal">
+          <span class="tick sm"></span>
+          <span><b>/ next</b> case study · 04 of 05</span>
+        </div>
+        <a href="#" class="next-card reveal d1" aria-label="Open Intuit case study">
+          <div class="text">
+            <h3>
+              intuit <span class="slash">/</span> <b>quickbooks self-employed.</b>
+            </h3>
+            <p class="summary">
+              <em>UX motion + brand animation</em>, deployed across a dual framework.
+              Companion case study — the moment-by-moment grammar of a financial product.
+            </p>
+            <span class="btn btn-outline btn-lg">Read case study <span class="arrow">→</span></span>
+          </div>
+          <div class="photo">
+            <span class="ph-tag">/ next · 04 intuit</span>
+            <span class="ph-fig"></span>
+            <span class="ph-cap">quickbooks self-employed</span>
+            <span class="ph-mark">— ·</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ─── footer ─────────────────────────────── -->
+  <footer aria-label="Footer">
+    <div class="container">
+      <div class="row">
+        <div class="left">
+          <span class="monogram" aria-hidden="true" style="width:32px;height:32px;font-size:8px;line-height:1.25;">
+            <span class="row">D I Ø</span>
+            <span class="row bot" style="font-size:6.5px;">— · — — ·</span>
+          </span>
+          <span>design / is / god</span>
+        </div>
+        <div class="center">
+          <a href="Design is God - Homepage v2.html#work">Work</a>
+          <a href="Design is God - Homepage v2.html#packages">Packages</a>
+          <a href="Design is God - Homepage v2.html#studio">Studio</a>
+          <a href="Design is God - Homepage v2.html#contact">Contact</a>
+        </div>
+        <div class="right">
+          <span class="morse" aria-hidden="true">
+            <i class="d"></i><i class="g"></i><i class="m"></i><i class="g"></i><i class="d"></i><i class="g"></i><i class="m"></i><i class="g"></i><i class="d"></i>
+          </span>
+          <span>© 2026</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+<script>
+  /* Nav scroll → blur paper */
+  (function () {
+    const nav = document.getElementById('navWrap');
+    const onScroll = () => {
+      if (window.scrollY > 8) nav.classList.add('scrolled');
+      else nav.classList.remove('scrolled');
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  })();
+
+  /* Reveal on scroll */
+  (function () {
+    const els = document.querySelectorAll('.reveal');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('in');
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    els.forEach(el => io.observe(el));
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,525 @@
+    <!-- ─── case study · Ҡ†ΛИΛ ──────────────────── -->
+    <style>
+      /* case study layout — local to this page */
+      .case-study { padding: 160px 0 140px; position: relative; }
+      .case-strip {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 48px;
+      }
+      .case-strip .cs-cell {
+        padding: 18px 22px;
+        border-left: 1px solid var(--line);
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+        color: var(--ink-3);
+        display: flex; flex-direction: column; gap: 6px;
+      }
+      .case-strip .cs-cell:first-child { border-left: 0; }
+      .case-strip .cs-cell .k { color: var(--ink-4); font-size: 9px; letter-spacing: 0.24em; }
+      .case-strip .cs-cell .v { color: var(--ink); font-size: 11px; letter-spacing: 0.16em; }
+      .case-strip .cs-cell .v.brand {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 14px; letter-spacing: 0.12em; color: var(--ink);
+      }
+
+      .case-title-row {
+        display: grid; grid-template-columns: 1fr auto; gap: 40px;
+        align-items: end;
+        padding-bottom: 36px;
+        margin-bottom: 32px;
+        border-bottom: 1px solid var(--line);
+      }
+      .case-title-row .ctr-l { display: flex; flex-direction: column; gap: 14px; }
+      .case-title-row .fig {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10.5px; letter-spacing: 0.24em; text-transform: uppercase;
+        color: var(--ink-3);
+        display: flex; align-items: center; gap: 14px;
+      }
+      .case-title-row h3 {
+        margin: 0;
+        font-family: 'Inter Tight', sans-serif;
+        font-weight: 300;
+        font-size: clamp(38px, 5vw, 76px);
+        line-height: 0.98; letter-spacing: -0.04em;
+        color: var(--ink); text-transform: lowercase;
+        text-wrap: balance;
+      }
+      .case-title-row h3 b { font-weight: 500; }
+      .case-title-row h3 .slash { color: var(--ink-3); padding: 0 0.06em; font-weight: 300; }
+      .case-title-row h3 .brand {
+        font-family: 'JetBrains Mono', monospace;
+        font-weight: 500;
+        font-size: 0.82em;
+        letter-spacing: 0.06em;
+        text-transform: none;
+        padding-right: 0.18em;
+        color: var(--ink);
+      }
+      .case-title-row .ctr-r {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 9.5px; letter-spacing: 0.24em; text-transform: uppercase;
+        color: var(--ink-3);
+        text-align: right; line-height: 1.7;
+      }
+      .case-title-row .ctr-r b { color: var(--ink); font-weight: 500; }
+
+      /* featured video stage — reuses .stage visual language */
+      .case-stage {
+        position: relative;
+        background: linear-gradient(150deg, #16161a 0%, #0a0a0c 100%);
+        border: 1px solid var(--ink);
+        overflow: hidden;
+        aspect-ratio: 16/9;
+        margin-bottom: 56px;
+      }
+      .case-stage::before {
+        content: ""; position: absolute; inset: 0;
+        background-image:
+          linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+        background-size: 60px 60px;
+        z-index: 0; pointer-events: none;
+      }
+      .case-stage video {
+        position: absolute; inset: 0;
+        width: 100%; height: 100%;
+        object-fit: cover;
+        z-index: 1;
+      }
+      .case-stage .cs-chrome {
+        position: absolute; top: 0; left: 0; right: 0;
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 14px 18px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 9.5px; letter-spacing: 0.24em; text-transform: uppercase;
+        color: rgba(255,255,255,0.75);
+        z-index: 4;
+        background: linear-gradient(180deg, rgba(0,0,0,0.45), transparent);
+        gap: 10px;
+      }
+      .case-stage .cs-chrome .mid { color: rgba(255,255,255,0.4); }
+      .case-stage .cs-chrome .live {
+        display: inline-flex; align-items: center; gap: 8px;
+      }
+      .case-stage .cs-chrome .live::before {
+        content: ""; width: 5px; height: 5px;
+        background: rgba(255,255,255,0.95);
+        animation: pulseDot 1.8s var(--ease) infinite;
+        border-radius: 50%;
+      }
+      .case-stage .cs-foot {
+        position: absolute; left: 0; right: 0; bottom: 0;
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 14px 18px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 9px; letter-spacing: 0.24em; text-transform: uppercase;
+        color: rgba(255,255,255,0.65);
+        z-index: 4;
+        background: linear-gradient(0deg, rgba(0,0,0,0.55), transparent);
+      }
+      .case-stage .cs-corners { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+      .case-stage .cs-corners span {
+        position: absolute; width: 14px; height: 14px;
+        border: 1px solid rgba(255,255,255,0.65);
+      }
+      .case-stage .cs-corners span:nth-child(1) { top: 10px; left: 10px; border-right: 0; border-bottom: 0; }
+      .case-stage .cs-corners span:nth-child(2) { top: 10px; right: 10px; border-left: 0; border-bottom: 0; }
+      .case-stage .cs-corners span:nth-child(3) { bottom: 10px; left: 10px; border-right: 0; border-top: 0; }
+      .case-stage .cs-corners span:nth-child(4) { bottom: 10px; right: 10px; border-left: 0; border-top: 0; }
+      .case-stage .cs-controls {
+        position: absolute; right: 18px; bottom: 50px;
+        display: flex; align-items: center; gap: 8px;
+        z-index: 6;
+      }
+      .case-stage .cs-controls button {
+        width: 36px; height: 36px;
+        background: rgba(8,8,10,0.55);
+        border: 1px solid rgba(255,255,255,0.45);
+        color: rgba(255,255,255,0.95);
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px; letter-spacing: 0.1em;
+        display: grid; place-content: center;
+        cursor: pointer;
+        transition: background-color .3s var(--ease), color .3s var(--ease);
+      }
+      .case-stage .cs-controls button:hover {
+        background: rgba(255,255,255,0.92); color: #0E0E0C; border-color: rgba(255,255,255,0.92);
+      }
+
+      /* writeup grid */
+      .case-write {
+        display: grid; grid-template-columns: 5fr 7fr;
+        gap: 80px; align-items: start;
+        padding: 32px 0 56px;
+      }
+      .case-write .meta-stack {
+        display: flex; flex-direction: column; gap: 0;
+        border-top: 1px solid var(--line);
+      }
+      .case-write .meta-stack .ms-row {
+        display: grid; grid-template-columns: 100px 1fr;
+        gap: 16px; padding: 14px 0;
+        border-bottom: 1px solid var(--line);
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase;
+        align-items: baseline;
+      }
+      .case-write .meta-stack .ms-row .k { color: var(--ink-3); font-size: 9.5px; letter-spacing: 0.22em; }
+      .case-write .meta-stack .ms-row .v { color: var(--ink); font-size: 11px; letter-spacing: 0.14em; }
+      .case-write .meta-stack .ms-row .v.disc { display: flex; flex-direction: column; gap: 4px; color: var(--ink-2); }
+      .case-write .body {
+        display: flex; flex-direction: column; gap: 22px;
+        max-width: 60ch;
+      }
+      .case-write .body .lead {
+        font-size: 24px; line-height: 1.32; letter-spacing: -0.015em;
+        color: var(--ink); font-weight: 400; margin: 0;
+        text-wrap: balance;
+      }
+      .case-write .body p {
+        font-size: 16px; line-height: 1.6; color: var(--ink-2); margin: 0;
+        letter-spacing: -0.003em;
+      }
+
+      /* stills grid — editorial spread */
+      .stills-wrap { padding-top: 56px; border-top: 1px solid var(--line); }
+      .stills-head {
+        display: flex; justify-content: space-between; align-items: baseline;
+        margin-bottom: 32px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+        color: var(--ink-3);
+        flex-wrap: wrap; gap: 12px;
+      }
+      .stills-head .lt { display: flex; align-items: center; gap: 14px; color: var(--ink-2); }
+      .stills-head .lt b { color: var(--ink); font-weight: 500; }
+      .stills-grid {
+        display: grid; grid-template-columns: repeat(12, 1fr);
+        gap: 16px;
+      }
+      .still {
+        position: relative;
+        background: linear-gradient(150deg, #16161a 0%, #0a0a0c 100%);
+        border: 1px solid var(--ink);
+        overflow: hidden;
+        aspect-ratio: 4/3;
+        color: rgba(255,255,255,0.6);
+      }
+      .still::before {
+        content: ""; position: absolute; inset: 0;
+        background-image:
+          linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+        background-size: 36px 36px;
+        z-index: 0; pointer-events: none;
+      }
+      .still::after {
+        content: ""; position: absolute; inset: 0;
+        background: radial-gradient(60% 60% at 50% 40%, rgba(255,255,255,0.05), transparent 70%);
+        z-index: 0; pointer-events: none;
+      }
+      .still img, .still video {
+        position: absolute; inset: 0;
+        width: 100%; height: 100%; object-fit: cover;
+        z-index: 1;
+      }
+      .still .st-tag {
+        position: absolute; left: 12px; top: 12px; z-index: 3;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 9px; letter-spacing: 0.24em; text-transform: uppercase;
+        color: rgba(255,255,255,0.55);
+      }
+      .still .st-cap {
+        position: absolute; left: 12px; bottom: 10px; z-index: 3;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 9px; letter-spacing: 0.24em; text-transform: uppercase;
+        color: rgba(255,255,255,0.45);
+      }
+      .still .st-mark {
+        position: absolute; right: 12px; bottom: 10px; z-index: 3;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 9px; letter-spacing: 0.24em; text-transform: uppercase;
+        color: rgba(255,255,255,0.35);
+      }
+      .still .st-corners { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+      .still .st-corners span {
+        position: absolute; width: 10px; height: 10px;
+        border: 1px solid rgba(255,255,255,0.4);
+      }
+      .still .st-corners span:nth-child(1) { top: 6px; left: 6px; border-right: 0; border-bottom: 0; }
+      .still .st-corners span:nth-child(2) { top: 6px; right: 6px; border-left: 0; border-bottom: 0; }
+      .still .st-corners span:nth-child(3) { bottom: 6px; left: 6px; border-right: 0; border-top: 0; }
+      .still .st-corners span:nth-child(4) { bottom: 6px; right: 6px; border-left: 0; border-top: 0; }
+      .still .st-ph {
+        position: absolute; inset: 0; z-index: 1;
+        display: grid; place-content: center;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase;
+        color: rgba(255,255,255,0.32);
+        text-align: center; line-height: 1.6;
+      }
+      .still .st-ph b { color: rgba(255,255,255,0.7); font-weight: 500; display: block; margin-bottom: 4px; }
+
+      .still.s-4 { grid-column: span 4; }
+      .still.s-5 { grid-column: span 5; }
+      .still.s-6 { grid-column: span 6; }
+      .still.s-7 { grid-column: span 7; }
+      .still.s-8 { grid-column: span 8; }
+      .still.s-12 { grid-column: span 12; aspect-ratio: 21/9; }
+
+      .case-end-row {
+        display: grid; grid-template-columns: 1fr auto 1fr;
+        gap: 24px; align-items: center;
+        padding: 56px 0 0;
+        margin-top: 56px;
+        border-top: 1px solid var(--line);
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+        color: var(--ink-3);
+      }
+      .case-end-row .l { color: var(--ink-2); }
+      .case-end-row .r { justify-self: end; color: var(--ink-2); }
+      .case-end-row .m { justify-self: center; }
+
+      @media (max-width: 980px) {
+        .case-strip { grid-template-columns: 1fr 1fr; }
+        .case-strip .cs-cell:nth-child(3) { border-left: 0; }
+        .case-title-row { grid-template-columns: 1fr; gap: 24px; }
+        .case-title-row .ctr-r { text-align: left; }
+        .case-write { grid-template-columns: 1fr; gap: 40px; }
+        .stills-grid > .still { grid-column: span 12 !important; aspect-ratio: 4/3 !important; }
+        .case-end-row { grid-template-columns: 1fr; }
+        .case-end-row .r, .case-end-row .m { justify-self: start; }
+      }
+    </style>
+
+    <section class="case-study" id="work" aria-label="Ҡ†ΛИΛ — case study">
+      <div class="container">
+
+        <div class="section-head">
+          <div class="num reveal">
+            <span class="tick sm"></span> 01 <span class="tick line"></span> featured · case
+          </div>
+          <div class="title-block reveal d1">
+            <h2 class="section-title">
+              the stage <span class="slash">/</span> <b>as cinema.</b>
+            </h2>
+            <p class="section-sub">
+              Tour visuals treated like film — frame composition, color grade, motion choreography. The featured piece below is a title-sequence-style stage film created for art-metal band <b>Ҡ†ΛИΛ</b>, opening the live show and looping behind key passages in the set.
+            </p>
+          </div>
+          <div class="stk-block reveal d2">
+            <span class="stk" data-parallax="-0.18"><span>01</span></span>
+          </div>
+        </div>
+
+        <div class="case-strip reveal">
+          <div class="cs-cell">
+            <span class="k">/ client</span>
+            <span class="v brand">Ҡ†ΛИΛ</span>
+          </div>
+          <div class="cs-cell">
+            <span class="k">/ format</span>
+            <span class="v">Stage film · loop</span>
+          </div>
+          <div class="cs-cell">
+            <span class="k">/ year</span>
+            <span class="v">2026</span>
+          </div>
+          <div class="cs-cell">
+            <span class="k">/ role</span>
+            <span class="v">Direction · design · vfx</span>
+          </div>
+        </div>
+
+        <div class="case-title-row reveal d1">
+          <div class="ctr-l">
+            <div class="fig">
+              <span class="tick sm"></span>
+              <span>fig. 01 — stage film</span>
+              <span class="morse"><i class="d"></i><i class="g"></i><i class="l"></i><i class="g"></i><i class="m"></i></span>
+            </div>
+            <h3>
+              <span class="brand">Ҡ†ΛИΛ</span> <span class="slash">/</span><br/>
+              an <b>art-metal</b> film, made for <b>the room.</b>
+            </h3>
+          </div>
+          <div class="ctr-r">
+            <span>— · — — ·</span><br/>
+            <b>note</b> 01 / 09<br/>
+            tap to play with sound
+          </div>
+        </div>
+
+        <!-- featured video stage -->
+        <div class="case-stage reveal d2" id="ktanaStage">
+          <video
+            id="ktanaVideo"
+            src="assets/ktana-feature.mp4"
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            autoplay
+            aria-label="Ҡ†ΛИΛ stage film — featured loop"
+          ></video>
+          <div class="cs-chrome">
+            <span class="lt"><b>/ Ҡ†ΛИΛ</b> &nbsp; · &nbsp; stage film · 01</span>
+            <span class="mid">— · — — ·</span>
+            <span class="live">running</span>
+          </div>
+          <div class="cs-corners"><span></span><span></span><span></span><span></span></div>
+          <div class="cs-controls">
+            <button type="button" id="ktanaPlay" aria-label="Play / pause">▶</button>
+            <button type="button" id="ktanaMute" aria-label="Unmute">♪</button>
+          </div>
+          <div class="cs-foot">
+            <span>format · 16:9 · 24fps</span>
+            <span>loop · seamless</span>
+            <span>frame · 0042 / 4320</span>
+          </div>
+        </div>
+
+        <!-- writeup -->
+        <div class="case-write reveal">
+          <div class="meta-stack">
+            <div class="ms-row">
+              <span class="k">/ band</span>
+              <span class="v">Ҡ†ΛИΛ — art metal</span>
+            </div>
+            <div class="ms-row">
+              <span class="k">/ release</span>
+              <span class="v">Opening film · live set</span>
+            </div>
+            <div class="ms-row">
+              <span class="k">/ format</span>
+              <span class="v">Stage projection · 16:9 · loop</span>
+            </div>
+            <div class="ms-row">
+              <span class="k">/ disciplines</span>
+              <span class="v disc">
+                <span>— direction + concept</span>
+                <span>— design + typography</span>
+                <span>— vfx + compositing</span>
+                <span>— color grade + grain</span>
+                <span>— edit + loop assembly</span>
+              </span>
+            </div>
+            <div class="ms-row">
+              <span class="k">/ tools</span>
+              <span class="v">After Effects · Cinema 4D · Resolve</span>
+            </div>
+            <div class="ms-row">
+              <span class="k">/ runtime</span>
+              <span class="v">03:00 — looped</span>
+            </div>
+          </div>
+
+          <div class="body">
+            <p class="lead">
+              Ҡ†ΛИΛ are an art-metal band whose live show leans on atmosphere as much as sound. They asked for a piece of stage film that opens the set and carries the audience through the slower, heavier passages of the night.
+            </p>
+            <p>
+              The brief was simple: <em>do not make a music video</em>. Make a piece of moving imagery that behaves like a room — slow-burning, oppressive, beautiful — that the band can walk on stage into. Less narrative, more weather system. The piece had to read at the back of a venue and still hold up at one metre from the projector.
+            </p>
+            <p>
+              Everything was treated like film — composition, depth, motion choreography, color grade, halation, gate weave, organic grain. No clipart, no lyric overlay, no logo wipe. The band's mark only ever emerges as it would on a 35mm slate: as a frame, not a brand.
+            </p>
+            <p>
+              The result is a single seamless loop the FOH operator can run for any length of song — punch in at any frame, cut out at any frame. Built to live in a venue, not on a phone.
+            </p>
+          </div>
+        </div>
+
+        <!-- stills grid -->
+        <div class="stills-wrap reveal d1">
+          <div class="stills-head">
+            <span class="lt"><span class="tick sm"></span> <b>stills</b> / selected frames · 09</span>
+            <span>— · — — ·   frame plate</span>
+          </div>
+
+          <div class="stills-grid">
+            <div class="still s-7">
+              <span class="st-tag">/ frame 0418</span>
+              <span class="st-corners"><span></span><span></span><span></span><span></span></span>
+              <div class="st-ph"><span><b>+ STILL · 01</b>opening fog · wide</span></div>
+              <span class="st-cap">opening · wide</span>
+              <span class="st-mark">— · —</span>
+            </div>
+            <div class="still s-5">
+              <span class="st-tag">/ frame 0712</span>
+              <span class="st-corners"><span></span><span></span><span></span><span></span></span>
+              <div class="st-ph"><span><b>+ STILL · 02</b>monogram emerge</span></div>
+              <span class="st-cap">brand reveal</span>
+              <span class="st-mark">— · — — ·</span>
+            </div>
+
+            <div class="still s-4">
+              <span class="st-tag">/ frame 1240</span>
+              <span class="st-corners"><span></span><span></span><span></span><span></span></span>
+              <div class="st-ph"><span><b>+ STILL · 03</b>silhouette · cu</span></div>
+              <span class="st-cap">close-up</span>
+              <span class="st-mark">— · — — ·</span>
+            </div>
+            <div class="still s-4">
+              <span class="st-tag">/ frame 1612</span>
+              <span class="st-corners"><span></span><span></span><span></span><span></span></span>
+              <div class="st-ph"><span><b>+ STILL · 04</b>chrome flare</span></div>
+              <span class="st-cap">flare frame</span>
+              <span class="st-mark">— · — — ·</span>
+            </div>
+            <div class="still s-4">
+              <span class="st-tag">/ frame 2104</span>
+              <span class="st-corners"><span></span><span></span><span></span><span></span></span>
+              <div class="st-ph"><span><b>+ STILL · 05</b>halation grade</span></div>
+              <span class="st-cap">halation</span>
+              <span class="st-mark">— · — — ·</span>
+            </div>
+
+            <div class="still s-12">
+              <span class="st-tag">/ frame 2880 — full bleed</span>
+              <span class="st-corners"><span></span><span></span><span></span><span></span></span>
+              <div class="st-ph"><span><b>+ STILL · 06</b>panoramic stage plate · for the LED wall</span></div>
+              <span class="st-cap">panoramic plate · LED wall</span>
+              <span class="st-mark">— · — — ·</span>
+            </div>
+
+            <div class="still s-5">
+              <span class="st-tag">/ frame 3208</span>
+              <span class="st-corners"><span></span><span></span><span></span><span></span></span>
+              <div class="st-ph"><span><b>+ STILL · 07</b>grain layer · cu</span></div>
+              <span class="st-cap">grain pass</span>
+              <span class="st-mark">— · — — ·</span>
+            </div>
+            <div class="still s-7">
+              <span class="st-tag">/ frame 3704</span>
+              <span class="st-corners"><span></span><span></span><span></span><span></span></span>
+              <div class="st-ph"><span><b>+ STILL · 08</b>closing dissolve</span></div>
+              <span class="st-cap">closing</span>
+              <span class="st-mark">— · — — ·</span>
+            </div>
+
+            <div class="still s-12">
+              <span class="st-tag">/ frame 4288 — final plate</span>
+              <span class="st-corners"><span></span><span></span><span></span><span></span></span>
+              <div class="st-ph"><span><b>+ STILL · 09</b>loop in-point · the room returns to fog</span></div>
+              <span class="st-cap">loop in-point</span>
+              <span class="st-mark">— · — — ·</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="case-end-row reveal">
+          <span class="l">/ Ҡ†ΛИΛ · 2026 · stage film · seamless loop</span>
+          <span class="m">— · — — ·</span>
+          <span class="r">case 01 / 09 — more stage work in progress</span>
+        </div>
+
+      </div>
+    </section>
+
